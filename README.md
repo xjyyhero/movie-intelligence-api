@@ -16,7 +16,9 @@ Movie Intelligence API is a RESTful backend service for movie data ingestion, fu
 
 ## Tech Stack
 
-Python, Flask, Flask-RESTX, SQLAlchemy, SQLite, Pandas, RapidFuzz, Matplotlib, Pytest.
+Backend: Python, Flask, Flask-RESTX, SQLAlchemy, SQLite, Pandas, RapidFuzz, Matplotlib, Pytest.
+
+Frontend: React, Vite, TypeScript, plain CSS.
 
 ## Project Structure
 
@@ -38,6 +40,10 @@ movie-intelligence-api/
 ├── data/
 │   ├── movies.csv
 │   └── credits.csv
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.ts
 ├── run.py
 ├── requirements.txt
 ├── .env.example
@@ -46,6 +52,8 @@ movie-intelligence-api/
 ```
 
 ## Running Locally
+
+Start the Flask API:
 
 ```bash
 python -m venv .venv
@@ -56,10 +64,22 @@ python run.py
 
 Open `http://localhost:5000/` to view the Swagger API documentation.
 
+Start the React dashboard in another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173/` to use the Movie Intelligence Dashboard. Vite proxies `/api` requests to `http://127.0.0.1:5000`, so the Flask API must be running.
+
 Seeded development accounts:
 
 - Admin: `admin` / `admin`
 - User: `user` / `user`
+
+The dashboard supports JWT login, movie search by title/cast/crew, movie details, private playlists, usage PNG/CSV analytics, and basic admin user/import workflows.
 
 ## Testing
 

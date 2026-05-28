@@ -1,12 +1,13 @@
 # from csv files, import movies and credits
+import csv
+import io
 import json
+import math
 from typing import Any, Optional
 
-import pandas as pd
 from flask import request
 from flask_restx import Namespace, Resource, fields
 from rapidfuzz import fuzz, process
-from sqlalchemy import or_
 from werkzeug.datastructures import FileStorage
 
 from src.config import api, db
@@ -22,10 +23,22 @@ import_parser.add_argument('credits_file', type=FileStorage, location='files', r
 def _is_blank(value: Any) -> bool:
     if value is None:
         return True
-    try:
-        return bool(pd.isna(value))
-    except Exception:
-        return False
+    if isinstance(value, float) and math.isnan(value):
+        return True
+    if isinstance(value, str):
+        return not value.strip()
+    return False
+
+
+def _read_csv_rows(file_storage: FileStorage) -> tuple[list[dict[str, str]], set[str]]:
+    raw = file_storage.read()
+    if isinstance(raw, str):
+        text = raw
+    else:
+        text = raw.decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(text))
+    rows = [row for row in reader if any((value or "").strip() for value in row.values())]
+    return rows, set(reader.fieldnames or [])
 
 
 def _to_int(value: Any) -> Optional[int]:
@@ -88,27 +101,23 @@ class ImportMovies(Resource):
             api.abort(400, 'Missing movies or credits file')
             return
         try:
-            movies_df = pd.read_csv(movies_file)
+            movies_rows, movies_cols = _read_csv_rows(movies_file)
         except Exception as e:
             api.abort(400, f'Error reading movies file: {e}')
             return
         try:
-            credits_df = pd.read_csv(credits_file)
+            credits_rows_data, credits_cols = _read_csv_rows(credits_file)
         except Exception as e:
             api.abort(400, f'Error reading credits file: {e}')
             return
 
-        # 清理：去掉全空行/全空列
-        movies_df = movies_df.dropna(axis=0, how='all').dropna(axis=1, how='all')
-        credits_df = credits_df.dropna(axis=0, how='all').dropna(axis=1, how='all')
-
         required_movies_cols = {'id', 'title'}
-        if not required_movies_cols.issubset(set(movies_df.columns)):
+        if not required_movies_cols.issubset(movies_cols):
             api.abort(400, f'Movies CSV missing required columns: {sorted(required_movies_cols)}')
             return
 
         required_credits_cols = {'movie_id', 'cast', 'crew'}
-        if not required_credits_cols.issubset(set(credits_df.columns)):
+        if not required_credits_cols.issubset(credits_cols):
             api.abort(400, f'Credits CSV missing required columns: {sorted(required_credits_cols)}')
             return
 
@@ -119,7 +128,7 @@ class ImportMovies(Resource):
         crew_added = 0
 
         # 先导入/更新 Movie（允许重复导入：存在则更新）
-        for _, row in movies_df.iterrows():
+        for row in movies_rows:
             movie_id = _to_int(row.get('id'))
             if movie_id is None:
                 continue
@@ -158,7 +167,7 @@ class ImportMovies(Resource):
         db.session.commit()
 
         # 再导入 credits（cast/crew）；为了可重复导入，先清掉该 movie 旧的 cast/crew 再插入
-        for _, row in credits_df.iterrows():
+        for row in credits_rows_data:
             movie_id = _to_int(row.get('movie_id'))
             if movie_id is None:
                 continue

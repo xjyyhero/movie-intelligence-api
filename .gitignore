@@ -20,8 +20,11 @@ instance/
 # Environment files
 .env
 
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
 # OS/editor files
 .DS_Store
 .idea/
 .vscode/
-
