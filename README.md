@@ -1,5 +1,7 @@
 # Movie Intelligence API
 
+[中文](./README.zh-CN.md) | English
+
 Movie Intelligence API is a RESTful backend service for movie data ingestion, fuzzy search, private user playlists, role-based access control, and API usage analytics.
 
 ## Features
