@@ -1,8 +1,8 @@
-# Movie Intelligence API
+# CineQuest
 
 中文 | [English](./README.md)
 
-Movie Intelligence API 是一个 RESTful 后端服务，用于电影数据导入、模糊搜索、用户私有播放列表、基于角色的访问控制，以及 API 使用情况分析。
+CineQuest v0.1 是一个自托管电影智能原型：包含 Flask API 和 React 仪表盘，支持 CSV 电影数据导入、模糊搜索、私人播放列表、角色权限控制和 API 使用统计。
 
 ## 功能
 
@@ -18,7 +18,7 @@ Movie Intelligence API 是一个 RESTful 后端服务，用于电影数据导入
 
 ## 技术栈
 
-后端：Python、Flask、Flask-RESTX、SQLAlchemy、SQLite、Pandas、RapidFuzz、Matplotlib、Pytest。
+后端：Python、Flask、Flask-RESTX、SQLAlchemy、SQLite、RapidFuzz、Matplotlib、Pytest。
 
 前端：React、Vite、TypeScript、原生 CSS。
 
@@ -53,7 +53,13 @@ movie-intelligence-api/
 └── README.md
 ```
 
-## 本地运行
+## 快速开始
+
+创建本地配置：
+
+```bash
+cp .env.example .env
+```
 
 启动 Flask API：
 
@@ -76,6 +82,17 @@ npm run dev
 
 打开 `http://127.0.0.1:5173/` 使用 Movie Intelligence Dashboard。Vite 会把 `/api` 请求代理到 `http://127.0.0.1:5000`，因此 Flask API 必须保持运行。
 
+## Docker Compose
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
+- API 文档：`http://127.0.0.1:5000/`
+- 仪表盘：`http://127.0.0.1:5173/`
+- SQLite 数据：`./data/app.db`
+
 开发环境种子账号：
 
 - 管理员：`admin` / `admin`
@@ -90,3 +107,20 @@ python -m pytest -q
 ```
 
 API 测试套件覆盖身份认证、权限控制、电影导入、模糊搜索、播放列表管理和分析结果导出。
+
+前端构建：
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+## 路线图
+
+- v0.1：项目整理、环境变量配置、Docker Compose、后端测试、前端构建
+- v0.2：本地媒体目录扫描和 `media_files`
+- v0.3：元数据同步
+- v0.4：观影记录
+- v0.5：推荐系统
+- v0.6：成就系统

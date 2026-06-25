@@ -1,8 +1,8 @@
-# Movie Intelligence API
+# CineQuest
 
 [中文](./README.zh-CN.md) | English
 
-Movie Intelligence API is a RESTful backend service for movie data ingestion, fuzzy search, private user playlists, role-based access control, and API usage analytics.
+CineQuest v0.1 is a self-hosted movie intelligence prototype: a Flask API plus a React dashboard for CSV movie ingestion, fuzzy search, private playlists, role-based access control, and API usage analytics.
 
 ## Features
 
@@ -18,7 +18,7 @@ Movie Intelligence API is a RESTful backend service for movie data ingestion, fu
 
 ## Tech Stack
 
-Backend: Python, Flask, Flask-RESTX, SQLAlchemy, SQLite, Pandas, RapidFuzz, Matplotlib, Pytest.
+Backend: Python, Flask, Flask-RESTX, SQLAlchemy, SQLite, RapidFuzz, Matplotlib, Pytest.
 
 Frontend: React, Vite, TypeScript, plain CSS.
 
@@ -53,7 +53,13 @@ movie-intelligence-api/
 └── README.md
 ```
 
-## Running Locally
+## Quick Start
+
+Create local config:
+
+```bash
+cp .env.example .env
+```
 
 Start the Flask API:
 
@@ -76,6 +82,17 @@ npm run dev
 
 Open `http://127.0.0.1:5173/` to use the Movie Intelligence Dashboard. Vite proxies `/api` requests to `http://127.0.0.1:5000`, so the Flask API must be running.
 
+## Docker Compose
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
+- API docs: `http://127.0.0.1:5000/`
+- Dashboard: `http://127.0.0.1:5173/`
+- SQLite data: `./data/app.db`
+
 Seeded development accounts:
 
 - Admin: `admin` / `admin`
@@ -90,3 +107,20 @@ python -m pytest -q
 ```
 
 The API test suite covers authentication, authorization, movie import, fuzzy search, playlist management, and analytics export.
+
+Frontend build:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+## Roadmap
+
+- v0.1: project cleanup, env-based config, Docker Compose, tests, frontend build
+- v0.2: local media directory scanning and `media_files`
+- v0.3: metadata sync
+- v0.4: watch history
+- v0.5: recommendations
+- v0.6: achievements

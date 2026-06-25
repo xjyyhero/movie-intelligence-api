@@ -1,16 +1,24 @@
+import os
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
 from flask import Flask
 from flask_jwt_extended import JWTManager
 from flask_restx import Api
 from flask_sqlalchemy import SQLAlchemy
+from dotenv import load_dotenv
 
-from zoneinfo import ZoneInfo
 
-
+load_dotenv()
 app = Flask(__name__)
 
-app.config["JWT_SECRET_KEY"] = "your-256-bit-secret"
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "dev-only-change-me-dev-only-change-me")
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///database.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+db_uri = app.config["SQLALCHEMY_DATABASE_URI"]
+if db_uri.startswith("sqlite:////"):
+    Path(db_uri.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
 
 db = SQLAlchemy(app)
 

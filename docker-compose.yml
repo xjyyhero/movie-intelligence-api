@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-env}
+      DATABASE_URL: sqlite:////app/data/app.db
+      FLASK_DEBUG: "0"
+      FLASK_HOST: 0.0.0.0
+    volumes:
+      - ./data:/app/data
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    environment:
+      API_PROXY_TARGET: http://backend:5000
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend

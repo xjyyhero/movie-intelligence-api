@@ -30,7 +30,7 @@ import {
 type View = "search" | "playlists" | "usage" | "admin";
 
 const navItems: { id: View; label: string }[] = [
-  { id: "search", label: "Search" },
+  { id: "search", label: "Library" },
   { id: "playlists", label: "Playlists" },
   { id: "usage", label: "Usage" },
   { id: "admin", label: "Admin" }
@@ -67,10 +67,10 @@ function App() {
     <div className="appShell">
       <aside className="sidebar">
         <div className="brandBlock">
-          <div className="brandMark">MI</div>
+          <div className="brandMark">CQ</div>
           <div>
-            <h1>Movie Intelligence API</h1>
-            <p>Operational dashboard</p>
+            <h1>CineQuest</h1>
+            <p>Local media management</p>
           </div>
         </div>
         <nav>
@@ -127,10 +127,10 @@ function LoginScreen({ onLogin }: { onLogin: (session: AuthSession) => void }) {
     <div className="loginShell">
       <form className="loginPanel" onSubmit={submit}>
         <div className="brandBlock">
-          <div className="brandMark">MI</div>
+          <div className="brandMark">CQ</div>
           <div>
-            <h1>Movie Intelligence Dashboard</h1>
-            <p>JWT login for the Flask API</p>
+            <h1>CineQuest</h1>
+            <p>Local media management</p>
           </div>
         </div>
         <label>
@@ -203,8 +203,8 @@ function SearchView({ session }: { session: AuthSession }) {
       <div className="panel">
         <div className="sectionHeader">
           <div>
-            <h2>Movie Search</h2>
-            <p>Search titles, cast names, or crew names through the API.</p>
+            <h2>Library</h2>
+            <p>Search titles, cast names, or crew names in your imported movie data.</p>
           </div>
         </div>
         <form className="searchForm" onSubmit={submit}>
@@ -282,6 +282,9 @@ function MovieDetailPanel({
 
   return (
     <div className="panel detailPanel">
+      <div className="posterPreview" aria-hidden="true">
+        <span>{(movie.title || "CineQuest").slice(0, 2).toUpperCase()}</span>
+      </div>
       <div className="sectionHeader">
         <div>
           <h2>{movie.title || "Untitled"}</h2>
