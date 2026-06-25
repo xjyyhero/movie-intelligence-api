@@ -1,3 +1,5 @@
+import os
+
 from .auth import auth_namespace
 from .movies import movies_namespace
 from .playlist import playlist_namespace
@@ -17,4 +19,8 @@ with app.app_context():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(
+        debug=os.getenv("FLASK_DEBUG", "1") == "1",
+        host=os.getenv("FLASK_HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "5000")),
+    )

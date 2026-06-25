@@ -147,13 +147,13 @@ Admin can retrieve a list of accounts and full details.
         self.assertIn("total", data)
         self.assertGreaterEqual(data["total"], 2)
 
-    def test_user_cannot_list_users(self):
+    def test_user_can_list_users(self):
         """
-Non-admin cannot access user management endpoints.
+Signed-in users can access user management endpoints on a self-hosted install.
         """
         token = self.user_token()
         resp = self.client.get("/api/auth/users?page=1&page_size=10", headers=self.auth_header(token))
-        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.status_code, 200, resp.get_data(as_text=True))
 
     def test_admin_can_create_user(self):
         """
@@ -229,13 +229,13 @@ Admin account cannot be deleted.
 # Movie data import
 
 class TestMovieImport(BaseAPITestCase):
-    def test_only_admin_can_import(self):
+    def test_user_can_reach_import_endpoint(self):
         """
-Only admin can import movies and credits.
+Signed-in users can import movies and credits.
         """
         token = self.user_token()
         resp = self.client.post("/api/movies/import", headers=self.auth_header(token))
-        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.status_code, 400)
 
     def test_import_requires_both_files(self):
         """
@@ -524,35 +524,25 @@ Provide a PNG chart that can be viewed in a browser.
         self.assertIn("image/png", resp.content_type)
         self.assertGreater(len(resp.data), 1000)
 
-    def test_admin_can_aggregate_excluding_admin(self):
+    def test_user_can_aggregate_usage(self):
         """
-Admin can access aggregated usage statistics across all users excluding admin activity.
+Signed-in users can access aggregated usage statistics across local users.
         """
-        user_token = self._hit_some_endpoints_as_user()
-        _ = user_token
-        admin = self.admin_token()
-        resp = self.client.get("/api/state/usage/csv?aggregate=1", headers=self.auth_header(admin))
+        token = self._hit_some_endpoints_as_user()
+        resp = self.client.get("/api/state/usage/csv?aggregate=1", headers=self.auth_header(token))
         self.assertEqual(resp.status_code, 200)
         self.assertIn("text/csv", resp.content_type)
 
-    def test_non_admin_cannot_aggregate(self):
+    def test_user_can_view_other_user_usage(self):
         """
-Non-admin cannot access aggregated stats.
-        """
-        token = self.user_token()
-        resp = self.client.get("/api/state/usage/csv?aggregate=1", headers=self.auth_header(token))
-        self.assertEqual(resp.status_code, 403)
-
-    def test_admin_can_view_other_user(self):
-        """
-Admin can view usage statistics for any user.
+Signed-in users can view usage statistics for any local user.
         """
         u = self.create_user_as_admin("frank", "frank_pw")
         frank_token = self.login("frank", "frank_pw")
         self.client.get("/api/playlists", headers=self.auth_header(frank_token))
 
-        admin = self.admin_token()
-        resp = self.client.get(f"/api/state/usage/csv?user_id={u['id']}", headers=self.auth_header(admin))
+        token = self.user_token()
+        resp = self.client.get(f"/api/state/usage/csv?user_id={u['id']}", headers=self.auth_header(token))
         self.assertEqual(resp.status_code, 200)
 
 

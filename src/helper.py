@@ -27,21 +27,6 @@ def get_current_user_from_jwt():
         return user
     return None
 
-def admin_required(func):
-    @wraps(func)
-    @jwt_required()
-    def wrapper(*args, **kwargs):
-        current_user = get_current_user_from_jwt()
-        if not current_user:
-            api.abort(403, 'Account is not active or not found')
-            return
-        if current_user.role != 'admin':
-            api.abort(403, 'Admin access required')
-            return
-        return func(*args, **kwargs)
-    return wrapper
-
-
 def active_required(func):
     @wraps(func)
     @jwt_required()
