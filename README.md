@@ -2,12 +2,12 @@
 
 [中文](./README.zh-CN.md) | English
 
-CineQuest v0.1 is a self-hosted movie intelligence prototype: a Flask API plus a React dashboard for CSV movie ingestion, fuzzy search, private playlists, role-based access control, and API usage analytics.
+CineQuest v0.1 is a self-hosted movie intelligence prototype: a Flask API plus a React dashboard for CSV movie ingestion, fuzzy search, private playlists, local account management, and API usage analytics.
 
 ## Features
 
 - JWT authentication with seeded admin and user accounts
-- Role-based access control for administrative endpoints
+- Signed-in local users can manage accounts and imports
 - CSV ingestion for movie and credits datasets
 - Movie, cast, and crew lookup APIs
 - Fuzzy search across titles, cast names, and crew names

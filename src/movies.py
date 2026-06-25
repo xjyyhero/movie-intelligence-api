@@ -11,7 +11,7 @@ from rapidfuzz import fuzz, process
 from werkzeug.datastructures import FileStorage
 
 from src.config import api, db
-from src.helper import active_required, admin_required
+from src.helper import active_required
 from src.models import CastMember, CrewMember, Movie
 
 movies_namespace = Namespace('movies', description='Movies related operations')
@@ -92,7 +92,7 @@ def _parse_json_list(value: Any) -> list[dict]:
 class ImportMovies(Resource):
     @movies_namespace.doc(summary='Import movies and credits', description='Import movies and credits from CSV files')
     @movies_namespace.expect(import_parser)
-    @admin_required
+    @active_required
     def post(self):
         args = import_parser.parse_args()
         movies_file = args['movies_file']

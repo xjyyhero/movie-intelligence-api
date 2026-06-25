@@ -5,7 +5,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .models import User,db
 from .config import api
-from .helper import admin_required
+from .helper import active_required
 
 auth_namespace = Namespace('auth', description='Authentication related operations')
 
@@ -81,14 +81,14 @@ patch_user_model = auth_namespace.model('PatchUser', {
 
 @auth_namespace.route('/users')
 class Users(Resource):
-    @auth_namespace.doc(summary='Get a list of users', description='Admin only. Get a list of all users')
+    @auth_namespace.doc(summary='Get a list of users', description='Signed-in users can list all local accounts.')
     @auth_namespace.param('page','page number (default: 1)',type = int)
     @auth_namespace.param('page_size','number of users per page (default: 10)',type = int)
     @auth_namespace.marshal_with(user_list_response)
     @auth_namespace.response(200, 'Users found', user_list_response)
     @auth_namespace.response(401, 'Missing or invalid JWT token')
-    @auth_namespace.response(403, 'Admin access required')
-    @admin_required
+    @auth_namespace.response(403, 'Account is not active or not found')
+    @active_required
     def get(self):
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('page_size', 10, type=int)
@@ -101,14 +101,14 @@ class Users(Resource):
             'total_pages': pagination.pages
         }
 
-    @auth_namespace.doc(summary='Create a user', description='Admin only. Create a new user (defaults role=user).')
+    @auth_namespace.doc(summary='Create a user', description='Signed-in users can create local accounts.')
     @auth_namespace.expect(credentials_model)
     @auth_namespace.marshal_with(user_response)
     @auth_namespace.response(201, 'User created', user_response)
     @auth_namespace.response(400, 'Missing username or password')
     @auth_namespace.response(409, 'User already exists')
-    @auth_namespace.response(403, 'Admin access required')
-    @admin_required
+    @auth_namespace.response(403, 'Account is not active or not found')
+    @active_required
     def post(self):
         data = request.json or {}
         username = (data.get('username') or '').strip()
@@ -130,12 +130,12 @@ class Users(Resource):
 
 @auth_namespace.route('/users/<int:user_id>')
 class UserById(Resource):
-    @auth_namespace.doc(summary='Get a user', description='Admin only. Get a user by id')
+    @auth_namespace.doc(summary='Get a user', description='Signed-in users can get any local account by id.')
     @auth_namespace.marshal_with(user_response)
     @auth_namespace.response(200, 'User found', user_response)
-    @auth_namespace.response(403, 'Admin access required')
+    @auth_namespace.response(403, 'Account is not active or not found')
     @auth_namespace.response(404, 'User not found')
-    @admin_required
+    @active_required
     def get(self, user_id):
         user = db.session.get(User, user_id)
         if not user:
@@ -143,14 +143,14 @@ class UserById(Resource):
             return
         return user, 200
 
-    @auth_namespace.doc(summary='Update a user', description='Admin only. Update a user by id')
+    @auth_namespace.doc(summary='Update a user', description='Signed-in users can update local accounts.')
     @auth_namespace.expect(patch_user_model)
     @auth_namespace.marshal_with(user_response)
     @auth_namespace.response(200, 'User updated', user_response)
     @auth_namespace.response(400, 'Invalid request body')
-    @auth_namespace.response(403, 'Admin access required')
+    @auth_namespace.response(403, 'Account is not active or not found')
     @auth_namespace.response(404, 'User not found')
-    @admin_required
+    @active_required
     def patch(self, user_id):
         data = request.json or {}
         user = db.session.get(User, user_id)
@@ -198,11 +198,11 @@ class UserById(Resource):
         db.session.commit()
         return user, 200
 
-    @auth_namespace.doc(summary='Delete a user', description='Admin only. Delete a user by id')
+    @auth_namespace.doc(summary='Delete a user', description='Signed-in users can delete local accounts.')
     @auth_namespace.response(204, 'User deleted')
-    @auth_namespace.response(403, 'Admin access required')
+    @auth_namespace.response(403, 'Account is not active or not found')
     @auth_namespace.response(404, 'User not found')
-    @admin_required
+    @active_required
     def delete(self, user_id):
         user = db.session.get(User, user_id)
         if not user:

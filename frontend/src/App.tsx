@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import {
   addMovieToPlaylist,
   AuthSession,
@@ -508,25 +508,14 @@ function AdminView({ session }: { session: AuthSession }) {
   const [moviesFile, setMoviesFile] = useState<File | null>(null);
   const [creditsFile, setCreditsFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
-  const isAdmin = useMemo(() => session.role === "admin", [session.role]);
 
   const load = async () => {
-    if (!isAdmin) return;
     setUsers(await listUsers(session.accessToken));
   };
 
   useEffect(() => {
     load().catch((err) => setMessage(err instanceof Error ? err.message : "Could not load users"));
-  }, [session.accessToken, isAdmin]);
-
-  if (!isAdmin) {
-    return (
-      <section className="panel mutedPanel">
-        <h2>Admin</h2>
-        <p>Admin endpoints require an admin JWT. Sign in as `admin` to manage users and imports.</p>
-      </section>
-    );
-  }
+  }, [session.accessToken]);
 
   const submitUser = async (event: FormEvent) => {
     event.preventDefault();

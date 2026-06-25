@@ -38,7 +38,7 @@ api = Api(
     version="1.0",
     title="Movie Intelligence API",
     description="A RESTful backend service for movie data ingestion, fuzzy search, private playlists, "
-    "role-based access control, and API usage analytics. "
+    "local account management, and API usage analytics. "
     "Obtain JWT via POST /api/auth/login then use Authorization: Bearer <token>.",
     doc="/",
     prefix="/api",

@@ -10,8 +10,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from flask import Response, request, send_file
 from flask_restx import Namespace, Resource
-from sqlalchemy import func
-
 from src.config import SYDNEY_TZ, api, db
 from src.helper import active_required, get_current_user_from_jwt
 from src.models import ApiUsage, User
@@ -96,8 +94,8 @@ def _resolve_scope():
     """
     Scope rules:
     - default: current user's usage
-    - user_id=<id>: admin-only unless id == current user
-    - aggregate=1: admin-only; excludes admin activity
+    - user_id=<id>: any signed-in user can inspect local usage
+    - aggregate=1: any signed-in user can inspect aggregate local usage
     """
     current_user = get_current_user_from_jwt()
 
@@ -106,16 +104,12 @@ def _resolve_scope():
 
     user_id = request.args.get("user_id", type=int)
     if aggregate_on:
-        if current_user.role != "admin":
-            api.abort(403, "Admin access required")
-        q = ApiUsage.query.join(User, User.id == ApiUsage.user_id).filter(func.lower(User.role) != "admin")
-        title = "Daily API usage (all users, excluding admin)"
+        q = ApiUsage.query
+        title = "Daily API usage (all users)"
         filename_prefix = "aggregate"
         return current_user, q, title, filename_prefix
 
     if user_id is not None and user_id != current_user.id:
-        if current_user.role != "admin":
-            api.abort(403, "Admin access required")
         target = db.session.get(User, user_id)
         if not target:
             api.abort(404, "User not found")
@@ -136,12 +130,12 @@ class UsageCSV(Resource):
     @state_namespace.doc(
         summary="Usage statistics as CSV",
         description="All active accounts. Download usage stats as CSV. "
-        "Optional: user_id=<id> (admin-only) or aggregate=1 (admin-only, excludes admin).",
+        "Optional: user_id=<id> or aggregate=1.",
     )
     @state_namespace.param("start_date", "YYYY-MM-DD (Sydney)", required=False)
     @state_namespace.param("end_date", "YYYY-MM-DD (Sydney)", required=False)
-    @state_namespace.param("user_id", "Admin-only: target user id", required=False)
-    @state_namespace.param("aggregate", "Admin-only: 1 to aggregate all users (excluding admin)", required=False)
+    @state_namespace.param("user_id", "Target user id", required=False)
+    @state_namespace.param("aggregate", "1 to aggregate all users", required=False)
     @active_required
     def get(self):
         _, q, _, filename_prefix = _resolve_scope()
@@ -173,12 +167,12 @@ class UsagePNG(Resource):
     @state_namespace.doc(
         summary="Usage statistics as PNG chart",
         description="All active accounts. View usage stats as a PNG chart. "
-        "Optional: user_id=<id> (admin-only) or aggregate=1 (admin-only, excludes admin).",
+        "Optional: user_id=<id> or aggregate=1.",
     )
     @state_namespace.param("start_date", "YYYY-MM-DD (Sydney)", required=False)
     @state_namespace.param("end_date", "YYYY-MM-DD (Sydney)", required=False)
-    @state_namespace.param("user_id", "Admin-only: target user id", required=False)
-    @state_namespace.param("aggregate", "Admin-only: 1 to aggregate all users (excluding admin)", required=False)
+    @state_namespace.param("user_id", "Target user id", required=False)
+    @state_namespace.param("aggregate", "1 to aggregate all users", required=False)
     @active_required
     def get(self):
         _, q, title, _ = _resolve_scope()
